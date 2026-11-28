@@ -1,0 +1,19 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: ingestion-worker
+  cassandra:
+    keyspace-name: offer_ledger_ks
+    contact-points: localhost
+    port: 9042
+    local-datacenter: datacenter1
+    request:
+      timeout: 2s
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: offer-ledger-workers
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
