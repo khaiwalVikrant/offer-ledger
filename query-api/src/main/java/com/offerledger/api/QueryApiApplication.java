@@ -1,4 +1,4 @@
-package com.dawn.ledger.api;
+package com.offerledger.api;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

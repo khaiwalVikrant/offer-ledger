@@ -1,4 +1,4 @@
-package com.dawn.ledger.api;
+package com.offerledger.api;
 
 import java.math.BigDecimal;
 import java.time.Instant;

@@ -1,4 +1,4 @@
-package com.dawn.ledger.api;
+package com.offerledger.api;
 
 import com.datastax.oss.driver.api.core.CqlSession;
 import org.junit.jupiter.api.BeforeAll;

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-docker exec -i dawn-cassandra-1 cqlsh -e "TRUNCATE offer_ledger_ks.customer_offer_ledger_v1;"
+docker exec -i ledger-cassandra-1 cqlsh -e "TRUNCATE offer_ledger_ks.customer_offer_ledger_v1;"
 
 python3 - << 'PY'
 import uuid, datetime
@@ -18,7 +18,7 @@ for i in range(50):
 with open("/tmp/seed_batch_0.cql", "w") as f:
     f.write("\n".join(lines) + "\n")
 
-# 16 batches x 5,000 tombstones = 80,000 tombstones across 16 SSTables
+# 16 batches x 5,000 tombstones = 150,000 tombstones across 16 SSTables
 for b in range(30):
     lines = ["USE offer_ledger_ks;"]
     start = 50 + b * 5000
@@ -32,12 +32,12 @@ for b in range(30):
 PY
 
 for b in $(seq 0 30); do
-  docker cp "/tmp/seed_batch_${b}.cql" "dawn-cassandra-1:/tmp/seed_batch_${b}.cql"
-  docker exec -i dawn-cassandra-1 cqlsh -f "/tmp/seed_batch_${b}.cql"
-  docker exec -i dawn-cassandra-1 nodetool flush offer_ledger_ks customer_offer_ledger_v1
+  docker cp "/tmp/seed_batch_${b}.cql" "ledger-cassandra-1:/tmp/seed_batch_${b}.cql"
+  docker exec -i ledger-cassandra-1 cqlsh -f "/tmp/seed_batch_${b}.cql"
+  docker exec -i ledger-cassandra-1 nodetool flush offer_ledger_ks customer_offer_ledger_v1
   rm -f "/tmp/seed_batch_${b}.cql"
 done
 
-docker exec -i dawn-cassandra-1 nodetool disableautocompaction offer_ledger_ks customer_offer_ledger_v1
-docker exec -i dawn-cassandra-2 nodetool disableautocompaction offer_ledger_ks customer_offer_ledger_v1
-echo "Done: 50 live rows + 80,000 tombstones across 17 SSTables."
+docker exec -i ledger-cassandra-1 nodetool disableautocompaction offer_ledger_ks customer_offer_ledger_v1
+docker exec -i ledger-cassandra-2 nodetool disableautocompaction offer_ledger_ks customer_offer_ledger_v1
+echo "Done: 50 live rows + 150,000 tombstones across 17 SSTables."
