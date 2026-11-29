@@ -9,7 +9,7 @@ spring:
     port: 9042
     local-datacenter: datacenter1
     request:
-      timeout: 250ms
+      timeout: 360ms
   kafka:
     bootstrap-servers: localhost:9092
     consumer:
