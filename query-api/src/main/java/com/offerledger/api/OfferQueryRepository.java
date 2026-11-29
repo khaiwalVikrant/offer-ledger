@@ -3,6 +3,8 @@ package com.offerledger.api;
 import com.datastax.oss.driver.api.core.CqlSession;
 import com.datastax.oss.driver.api.core.cql.PreparedStatement;
 import com.datastax.oss.driver.api.core.cql.Row;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -10,7 +12,7 @@ import reactor.core.publisher.Mono;
 @Repository
 public class OfferQueryRepository
 {
-
+    private static final Logger log = LoggerFactory.getLogger(OfferQueryRepository.class);
     private final CqlSession session;
     private final PreparedStatement selectRecentByCustomer;
 

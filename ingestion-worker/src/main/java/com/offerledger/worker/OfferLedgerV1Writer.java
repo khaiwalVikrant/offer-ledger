@@ -2,12 +2,14 @@ package com.offerledger.worker;
 
 import com.datastax.oss.driver.api.core.CqlSession;
 import com.datastax.oss.driver.api.core.cql.PreparedStatement;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public class OfferLedgerV1Writer
 {
-
+    private static final Logger log = LoggerFactory.getLogger(OfferLedgerV1Writer.class);
     private final CqlSession session;
     private final PreparedStatement insertV1;
 
