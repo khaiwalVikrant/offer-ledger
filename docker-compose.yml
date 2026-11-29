@@ -17,9 +17,9 @@ services:
       - /bin/bash
       - -c
       - |
-        sed -i 's/read_request_timeout: 5000ms/read_request_timeout: 150ms/' /etc/cassandra/cassandra.yaml
+        sed -i 's/read_request_timeout: 5000ms/read_request_timeout: 360ms/' /etc/cassandra/cassandra.yaml
         sed -i 's/tombstone_warn_threshold: 1000/tombstone_warn_threshold: 400/' /etc/cassandra/cassandra.yaml
-        sed -i 's/tombstone_failure_threshold: 100000/tombstone_failure_threshold: 2500/' /etc/cassandra/cassandra.yaml
+        sed -i 's/tombstone_failure_threshold: 100000/tombstone_failure_threshold: 500000/' /etc/cassandra/cassandra.yaml
         exec /usr/local/bin/docker-entrypoint.sh cassandra -f
     healthcheck:
       test: ["CMD-SHELL", "nodetool status | grep -q 'UN'"]
@@ -44,9 +44,9 @@ services:
       - /bin/bash
       - -c
       - |
-        sed -i 's/read_request_timeout: 5000ms/read_request_timeout: 150ms/' /etc/cassandra/cassandra.yaml
+        sed -i 's/read_request_timeout: 5000ms/read_request_timeout: 360ms/' /etc/cassandra/cassandra.yaml
         sed -i 's/tombstone_warn_threshold: 1000/tombstone_warn_threshold: 400/' /etc/cassandra/cassandra.yaml
-        sed -i 's/tombstone_failure_threshold: 100000/tombstone_failure_threshold: 2500/' /etc/cassandra/cassandra.yaml
+        sed -i 's/tombstone_failure_threshold: 100000/tombstone_failure_threshold: 500000/' /etc/cassandra/cassandra.yaml
         exec /usr/local/bin/docker-entrypoint.sh cassandra -f
     healthcheck:
       test: ["CMD-SHELL", "nodetool status | grep -c 'UN' | grep -q '2'"]
