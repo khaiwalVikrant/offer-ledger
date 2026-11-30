@@ -15,4 +15,4 @@ CREATE TABLE IF NOT EXISTS customer_offer_ledger_v1 (
                                                         PRIMARY KEY ((customer_id), event_ts, offer_id)
 ) WITH CLUSTERING ORDER BY (event_ts DESC)
    AND compaction = {'class': 'SizeTieredCompactionStrategy'}
-   AND gc_grace_seconds = 864000;
+   AND gc_grace_seconds = 864000; // 10 days
