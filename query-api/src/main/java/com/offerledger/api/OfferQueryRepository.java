@@ -3,12 +3,16 @@ package com.offerledger.api;
 import com.datastax.oss.driver.api.core.CqlSession;
 import com.datastax.oss.driver.api.core.cql.PreparedStatement;
 import com.datastax.oss.driver.api.core.cql.Row;
+import com.github.benmanes.caffeine.cache.AsyncLoadingCache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.time.Duration;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -21,6 +25,9 @@ public class OfferQueryRepository {
     private final PreparedStatement selectRecentByCustomer;
     private final ConcurrentHashMap<String, Long> latestVersionMap = new ConcurrentHashMap<>();
     private volatile PreparedStatement selectRecentV2ByBucket;
+    private final AsyncLoadingCache<String, List<OfferRecord>> offerCache = Caffeine.newBuilder()
+            .maximumSize(10_000).expireAfterWrite(Duration.ofSeconds(30))
+            .buildAsync((customerId, executor) -> loadRecentOffersFromCassandra(customerId).collectList().toFuture());
 
     public OfferQueryRepository(CqlSession session) {
         this.session = session;
@@ -40,7 +47,8 @@ public class OfferQueryRepository {
         return selectRecentV2ByBucket;
     }
 
-    public Flux<OfferRecord> findRecentOffers(String customerId) {
+    public Flux<OfferRecord> findRecentOffers(String customerId)
+    {
         return Mono.fromCompletionStage(() -> session.executeAsync(selectRecentByCustomer.bind(customerId)))
                 .flatMapMany(resultSet -> Flux.fromIterable(resultSet.currentPage()))
                 .map(this::mapRow);
