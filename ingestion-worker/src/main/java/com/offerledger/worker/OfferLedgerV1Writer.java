@@ -40,23 +40,12 @@ public class OfferLedgerV1Writer {
 
     // Intentionally binds null values directly on partial updates, generating cell tombstones
     public void writeEvent(OfferEvent event) {
-        BoundStatement bound = insertV1.bind(
-                event.customerId(),
-                event.eventTs(),
-                event.offerId(),
-                event.eventVersion(),
-                event.offerStatus(),
-                event.discountAmount(),
-                event.campaignCode(),
-                event.auditMetadata()
+        BoundStatement bound = insertV1.bind(event.customerId(),
+                event.eventTs(),event.offerId(),event.eventVersion(), event.offerStatus(),
+                event.discountAmount(), event.campaignCode(), event.auditMetadata()
         );
 
         session.execute(bound);
-    }
-
-    // Helper Methods
-    private String toUtcBucket(Instant ts) {
-        return YearMonth.from(ts.atZone(ZoneOffset.UTC)).toString();
     }
 
     private void logInfo(String bucketTime, String currentBucket) {
@@ -64,4 +53,11 @@ public class OfferLedgerV1Writer {
             log.info("Out-of-order historical bucket write detected: eventBucket={}, currentBucket={}", bucketTime, currentBucket);
         }
     }
+
+    // Helper Methods
+    private String toUtcBucket(Instant ts) {
+        return YearMonth.from(ts.atZone(ZoneOffset.UTC)).toString();
+    }
+
+
 }
