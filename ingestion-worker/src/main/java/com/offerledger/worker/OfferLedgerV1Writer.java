@@ -44,8 +44,22 @@ public class OfferLedgerV1Writer {
                 event.eventTs(),event.offerId(),event.eventVersion(), event.offerStatus(),
                 event.discountAmount(), event.campaignCode(), event.auditMetadata()
         );
-
+        if(event.discountAmount() == null) bound=bound.unset(5);
+        if(event.campaignCode() == null) bound=bound.unset(6);
+        if(event.auditMetadata() == null) bound=bound.unset(7);
         session.execute(bound);
+
+        String bucketTime = toUtcBucket(event.eventTs());
+        String currentBucket = toUtcBucket(Instant.now());
+        logInfo(bucketTime, currentBucket);
+        BoundStatement bound2 = getOrPrepareV2().bind(
+                event.customerId(), bucketTime, event.eventTs(), event.offerId(),
+                event.eventVersion(),event.offerStatus(), event.discountAmount(), event.campaignCode()
+        );
+
+        if(event.discountAmount() == null) bound2=bound2.unset(6);
+        if(event.campaignCode() == null) bound2=bound2.unset(7);
+        session.execute(bound2);
     }
 
     private void logInfo(String bucketTime, String currentBucket) {

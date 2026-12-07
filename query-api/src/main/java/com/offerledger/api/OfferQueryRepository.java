@@ -49,9 +49,19 @@ public class OfferQueryRepository {
 
     public Flux<OfferRecord> findRecentOffers(String customerId)
     {
-        return Mono.fromCompletionStage(() -> session.executeAsync(selectRecentByCustomer.bind(customerId)))
-                .flatMapMany(resultSet -> Flux.fromIterable(resultSet.currentPage()))
-                .map(this::mapRow);
+        return Mono.fromFuture(() -> offerCache.get(customerId)).flatMapMany(Flux::fromIterable);
+    }
+
+    @KafkaListener(topics = "offer-events", groupId = "query-api-cache-invalidator")
+    public void onKafkaOfferEvent(OfferRecord event) {
+        latestVersionMap.compute(event.customerId(), (id, currentMax) -> {
+            if(currentMax == null || event.eventVersion() > currentMax) {
+                offerCache.synchronous().invalidate(id);
+                return event.eventVersion();
+            }
+            log.info("Ignored out of order state evet v{} <= v{} for {}", event.eventVersion(), currentMax, id);
+            return currentMax;
+        });
     }
 
     private OfferRecord mapRow(Row row) {
