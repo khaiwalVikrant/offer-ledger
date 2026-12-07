@@ -1,0 +1,19 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: query-api
+  cassandra:
+    keyspace-name: offer_ledger_ks
+    contact-points: localhost
+    port: 9042
+    local-datacenter: datacenter1
+    request:
+      timeout: 360ms
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: query-api-cache-invalidator
+      auto-offset-reset: latest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
